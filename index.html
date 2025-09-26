@@ -1,0 +1,909 @@
+Termo Aghamenon - Site Completo
+
+Vou criar um site completo do jogo Termo com os modos Solo, Duo, Quarteto e Sexteto, conforme suas especificações.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Termo Aghamenon</title>
+    <style>
+        :root {
+            --correct-color: #6aaa64;
+            --present-color: #c9b458;
+            --absent-color: #787c7e;
+            --key-color: #d3d6da;
+            --border-color: #d3d6da;
+            --text-color: #000;
+            --bg-color: #fff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .game-modes {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            background-color: var(--key-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .mode-btn.active {
+            background-color: var(--correct-color);
+            color: white;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .boards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-rows: repeat(6, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .solo .board {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .duo .board {
+            grid-template-columns: repeat(7, 1fr);
+        }
+
+        .quarteto .board {
+            grid-template-columns: repeat(8, 1fr);
+        }
+
+        .sexteto .board {
+            grid-template-columns: repeat(10, 1fr);
+        }
+
+        .cell {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .cell.filled {
+            border-color: #878a8c;
+        }
+
+        .cell.correct {
+            background-color: var(--correct-color);
+            color: white;
+            border-color: var(--correct-color);
+        }
+
+        .cell.present {
+            background-color: var(--present-color);
+            color: white;
+            border-color: var(--present-color);
+        }
+
+        .cell.absent {
+            background-color: var(--absent-color);
+            color: white;
+            border-color: var(--absent-color);
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .key {
+            height: 58px;
+            min-width: 43px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--key-color);
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        .key.wide {
+            min-width: 65px;
+            font-size: 0.8rem;
+        }
+
+        .key.correct {
+            background-color: var(--correct-color);
+            color: white;
+        }
+
+        .key.present {
+            background-color: var(--present-color);
+            color: white;
+        }
+
+        .key.absent {
+            background-color: var(--absent-color);
+            color: white;
+            opacity: 0.5;
+        }
+
+        .stats {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .help-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--correct-color);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--bg-color);
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .share-btn, .new-game-btn {
+            padding: 10px 20px;
+            margin: 10px 5px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--correct-color);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .distribution {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        .distribution-bar {
+            height: 20px;
+            background-color: var(--correct-color);
+            margin-left: 10px;
+            min-width: 20px;
+            text-align: right;
+            padding-right: 5px;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .cell {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+            
+            .key {
+                height: 50px;
+                min-width: 35px;
+                font-size: 0.9rem;
+            }
+            
+            .key.wide {
+                min-width: 50px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>TERMO AGHAMENON</h1>
+        <div class="game-modes">
+            <button class="mode-btn active" data-mode="solo">Solo</button>
+            <button class="mode-btn" data-mode="duo">Duo</button>
+            <button class="mode-btn" data-mode="quarteto">Quarteto</button>
+            <button class="mode-btn" data-mode="sexteto">Sexteto</button>
+        </div>
+    </header>
+
+    <div class="game-container solo">
+        <div class="boards-container">
+            <div class="board" id="board-1"></div>
+        </div>
+        <div class="keyboard">
+            <div class="keyboard-row">
+                <div class="key" data-key="Q">Q</div>
+                <div class="key" data-key="W">W</div>
+                <div class="key" data-key="E">E</div>
+                <div class="key" data-key="R">R</div>
+                <div class="key" data-key="T">T</div>
+                <div class="key" data-key="Y">Y</div>
+                <div class="key" data-key="U">U</div>
+                <div class="key" data-key="I">I</div>
+                <div class="key" data-key="O">O</div>
+                <div class="key" data-key="P">P</div>
+            </div>
+            <div class="keyboard-row">
+                <div class="key" data-key="A">A</div>
+                <div class="key" data-key="S">S</div>
+                <div class="key" data-key="D">D</div>
+                <div class="key" data-key="F">F</div>
+                <div class="key" data-key="G">G</div>
+                <div class="key" data-key="H">H</div>
+                <div class="key" data-key="J">J</div>
+                <div class="key" data-key="K">K</div>
+                <div class="key" data-key="L">L</div>
+                <div class="key" data-key="Ç">Ç</div>
+            </div>
+            <div class="keyboard-row">
+                <div class="key wide" data-key="ENTER">ENTER</div>
+                <div class="key" data-key="Z">Z</div>
+                <div class="key" data-key="X">X</div>
+                <div class="key" data-key="C">C</div>
+                <div class="key" data-key="V">V</div>
+                <div class="key" data-key="B">B</div>
+                <div class="key" data-key="N">N</div>
+                <div class="key" data-key="M">M</div>
+                <div class="key wide" data-key="BACKSPACE">⌫</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats">
+        <p>Sequência de vitórias: <span id="win-streak">0</span></p>
+        <p>Melhor sequência: <span id="best-streak">0</span></p>
+        <p>Jogos: <span id="total-games">0</span></p>
+    </div>
+
+    <button class="help-btn">?</button>
+
+    <div id="help-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Como Jogar</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <p>Descubra a palavra certa em 6 tentativas. Depois de cada tentativa, as peças mostram o quão perto você está da solução.</p>
+            <p><span style="background-color: var(--correct-color); color: white; padding: 2px 5px;">Verde</span>: A letra faz parte da palavra e está na posição correta.</p>
+            <p><span style="background-color: var(--present-color); color: white; padding: 2px 5px;">Amarelo</span>: A letra faz parte da palavra mas em outra posição.</p>
+            <p><span style="background-color: var(--absent-color); color: white; padding: 2px 5px;">Cinza</span>: A letra não faz parte da palavra.</p>
+            <p>Os acentos são preenchidos automaticamente, e não são considerados nas dicas.</p>
+            <p>As palavras podem possuir letras repetidas.</p>
+        </div>
+    </div>
+
+    <div id="result-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="result-title">Resultado</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div id="result-content">
+                <p id="result-message"></p>
+                <div id="distribution"></div>
+                <p>Próxima palavra em: <span id="next-word-timer">24:00:00</span></p>
+                <button class="share-btn">Compartilhar</button>
+                <button class="new-game-btn">Mais uma Partida</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de palavras (mais de 300 palavras)
+        const wordBank = [
+  "amigo","casal","verde","prato","banco","carro","flore","nuvem","linha","porto",
+  "carta","plano","livro","porta","festa","trono","roupa","campo","cinto","gruta",
+  "areia","vento","pedra","corpo","piano","couro","massa","marca","jogos","risco",
+  "salas","filho","bolsa","dados","noite","ratos","sinal","torre","cores","caixa",
+  "falar","meter","ganho","pente","ferro","radio","honra","curva","clube","video",
+  "justo","reino","vazio","longe","perda","muita","dente","troca","faixa","medir",
+  "luzir","sorte","trevo","lapis","nobre","andar","olhos","certo","turma","rumos",
+  "gente","servo","letra","mudar","ponto","tocar","ficar","velho","tarde","risos",
+  "touro","fraco","causa","norte","surda","nuvem","fazer","navio","roupa","armar",
+  "prazo","duplo","idade","folha","passe","saber","meter","servo","pleno","nuvem",
+  "curar","achar","beijo","coral","fixar","apego","forca","banho","gerar","feira",
+  "jogar","peixe","matar","sonho","ouvir","couro","tomar","surto","ceder","prova",
+  "falha","poema","farol","anexo","errar","cegar","lapso","justa","astro","criar",
+  "tenda","bater","fruta","viver","grito","manos","parar","fraco","tenso","tocar",
+  "visto","forte","vento","baixo","cinto","velar","acaso","mesmo","copia","dados",
+  "pedro","morar","ficar","sulco","limpo","ceita","farto","geral","velha","nicho",
+  "carta","solto","vazio","notar","lindo","serio","dupla","mitos","antes","tarde",
+  "outro","nuvem","trama","ruins","andar","folga","corpo","pente","primo","filme",
+  "marca","pagar","sonar","sutil","natal","serra","calma","ponto","repor","visao",
+  "santo","parco","forro","dente","beber","pular","veloz","custo","bicho","claro",
+  "banir","achar","caber","copos","arcos","novos","manso","leque","penso","vagas",
+  "lados","morro","justo","honra","verao","fugir","repor","grato","trair","lugar",
+  "tempo","fatos","outra","vapor","nunca","cheio","prosa","senso","luzes","longe",
+  "velas","casar","risco","poeta","gerir","vazio","trago","rotas","tenso","fugaz",
+  "carne","mover","ouros","golpe","saber","tenra","furor","natal","chuva","perto",
+  "linha","andar","ouvir","grana","serao","barco","cegar","perda","malha","lente",
+  "rente","troco","roubo","sinto","caber","cesta","servo","animo","fixos","meses",
+  "corte","seiva","almas","livre","vagar","sutil","festa","papel","trato","votar",
+  "fosco","misto","laico","conto","pacto","pleno","rever","fugiu","lonas","dados",
+  "vazio","medos","prata","preco","nuvem","acido","turvo","firme","rapaz","falas",
+  "grupo","terra","mudar","corpo","parar","rumor","largo","serra","subir","velho",
+  "certo","risos","andar","cruel","fosca","porem","magia","astro","banco","torno",
+  "gosto","festa","vento","lapis","verde","praia","forca","morte","rumos","feliz",
+  "pleno","chuva","rever","cegar","tempo","poder","surto","caixa","sonho","trama",
+  "lindo","tarde","ruins","pente","folha","peixe","sutil","copia","ouvir","curva"
+];
+      
+        // Configurações dos modos de jogo
+        const gameModes = {
+            solo: { boards: 1, columns: 5, maxAttempts: 6 },
+            duo: { boards: 2, columns: 7, maxAttempts: 6 },
+            quarteto: { boards: 4, columns: 8, maxAttempts: 6 },
+            sexteto: { boards: 6, columns: 10, maxAttempts: 6 }
+        };
+
+        // Estado do jogo
+        let currentMode = 'solo';
+        let currentBoard = 0;
+        let currentRow = 0;
+        let currentCol = 0;
+        let gameOver = false;
+        let boards = [];
+        let targetWords = [];
+        let stats = {
+            winStreak: 0,
+            bestStreak: 0,
+            totalGames: 0,
+            distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, fail: 0 }
+        };
+
+        // Elementos DOM
+        const gameContainer = document.querySelector('.game-container');
+        const boardsContainer = document.querySelector('.boards-container');
+        const keyboard = document.querySelector('.keyboard');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const helpBtn = document.querySelector('.help-btn');
+        const helpModal = document.getElementById('help-modal');
+        const resultModal = document.getElementById('result-modal');
+        const closeButtons = document.querySelectorAll('.close-btn');
+        const shareBtn = document.querySelector('.share-btn');
+        const newGameBtn = document.querySelector('.new-game-btn');
+        const winStreakEl = document.getElementById('win-streak');
+        const bestStreakEl = document.getElementById('best-streak');
+        const totalGamesEl = document.getElementById('total-games');
+        const resultTitle = document.getElementById('result-title');
+        const resultMessage = document.getElementById('result-message');
+        const distributionEl = document.getElementById('distribution');
+        const nextWordTimer = document.getElementById('next-word-timer');
+
+        // Inicialização
+        function init() {
+            loadStats();
+            setupGameMode('solo');
+            setupEventListeners();
+        }
+
+        // Carregar estatísticas do localStorage
+        function loadStats() {
+            const savedStats = localStorage.getItem('termoStats');
+            if (savedStats) {
+                stats = JSON.parse(savedStats);
+                updateStatsDisplay();
+            }
+        }
+
+        // Salvar estatísticas no localStorage
+        function saveStats() {
+            localStorage.setItem('termoStats', JSON.stringify(stats));
+        }
+
+        // Atualizar exibição das estatísticas
+        function updateStatsDisplay() {
+            winStreakEl.textContent = stats.winStreak;
+            bestStreakEl.textContent = stats.bestStreak;
+            totalGamesEl.textContent = stats.totalGames;
+        }
+
+        // Configurar modo de jogo
+        function setupGameMode(mode) {
+            currentMode = mode;
+            currentBoard = 0;
+            currentRow = 0;
+            currentCol = 0;
+            gameOver = false;
+            
+            // Atualizar botões de modo
+            modeButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            
+            // Atualizar classe do container
+            gameContainer.className = 'game-container ' + mode;
+            
+            // Limpar tabuleiros
+            boardsContainer.innerHTML = '';
+            
+            // Criar tabuleiros
+            const modeConfig = gameModes[mode];
+            boards = [];
+            targetWords = [];
+            
+            for (let i = 0; i < modeConfig.boards; i++) {
+                const board = document.createElement('div');
+                board.className = 'board';
+                board.id = `board-${i+1}`;
+                
+                // Selecionar palavra aleatória
+                const randomWord = getRandomWord(modeConfig.columns);
+                targetWords.push(randomWord);
+                
+                // Criar células do tabuleiro
+                for (let row = 0; row < modeConfig.maxAttempts; row++) {
+                    for (let col = 0; col < modeConfig.columns; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        board.appendChild(cell);
+                    }
+                }
+                
+                boardsContainer.appendChild(board);
+                boards.push({
+                    element: board,
+                    currentRow: 0,
+                    completed: false
+                });
+            }
+            
+            // Atualizar teclado
+            updateKeyboard();
+            
+            // Focar no jogo
+            document.querySelector('.cell').focus();
+        }
+
+        // Obter palavra aleatória com comprimento específico
+        function getRandomWord(length) {
+            const filteredWords = wordBank.filter(word => word.length === length);
+            const randomIndex = Math.floor(Math.random() * filteredWords.length);
+            return filteredWords[randomIndex];
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botões de modo
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setupGameMode(btn.dataset.mode);
+                });
+            });
+            
+            // Teclado virtual
+            keyboard.addEventListener('click', (e) => {
+                if (e.target.classList.contains('key')) {
+                    const key = e.target.dataset.key;
+                    handleKeyPress(key);
+                }
+            });
+            
+            // Teclado físico
+            document.addEventListener('keydown', (e) => {
+                if (gameOver) return;
+                
+                const key = e.key.toUpperCase();
+                if (key === 'BACKSPACE' || key === 'ENTER' || 
+                    (key.length === 1 && key >= 'A' && key <= 'Z')) {
+                    handleKeyPress(key);
+                }
+            });
+            
+            // Botão de ajuda
+            helpBtn.addEventListener('click', () => {
+                helpModal.style.display = 'flex';
+            });
+            
+            // Fechar modais
+            closeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    helpModal.style.display = 'none';
+                    resultModal.style.display = 'none';
+                });
+            });
+            
+            // Botão de compartilhar
+            shareBtn.addEventListener('click', shareResult);
+            
+            // Botão de nova partida
+            newGameBtn.addEventListener('click', () => {
+                resultModal.style.display = 'none';
+                setupGameMode(currentMode);
+            });
+            
+            // Fechar modal ao clicar fora
+            window.addEventListener('click', (e) => {
+                if (e.target === helpModal) {
+                    helpModal.style.display = 'none';
+                }
+                if (e.target === resultModal) {
+                    resultModal.style.display = 'none';
+                }
+            });
+        }
+
+        // Manipular pressionamento de tecla
+        function handleKeyPress(key) {
+            if (gameOver) return;
+            
+            const modeConfig = gameModes[currentMode];
+            const currentBoardState = boards[currentBoard];
+            
+            if (key === 'BACKSPACE') {
+                if (currentCol > 0) {
+                    currentCol--;
+                    const cell = getCell(currentBoardState.currentRow, currentCol);
+                    cell.textContent = '';
+                    cell.classList.remove('filled');
+                }
+            } else if (key === 'ENTER') {
+                if (currentCol === modeConfig.columns) {
+                    checkGuess();
+                }
+            } else if (currentCol < modeConfig.columns) {
+                const cell = getCell(currentBoardState.currentRow, currentCol);
+                cell.textContent = key;
+                cell.classList.add('filled');
+                currentCol++;
+            }
+        }
+
+        // Obter célula específica
+        function getCell(row, col) {
+            const board = boards[currentBoard].element;
+            const index = row * gameModes[currentMode].columns + col;
+            return board.children[index];
+        }
+
+        // Verificar palpite
+        function checkGuess() {
+            const modeConfig = gameModes[currentMode];
+            const currentBoardState = boards[currentBoard];
+            const targetWord = targetWords[currentBoard];
+            
+            // Obter palpite atual
+            let guess = '';
+            for (let i = 0; i < modeConfig.columns; i++) {
+                const cell = getCell(currentBoardState.currentRow, i);
+                guess += cell.textContent;
+            }
+            
+            // Verificar se a palavra existe no banco
+            if (!wordBank.includes(guess)) {
+                alert('Palavra não encontrada no dicionário!');
+                return;
+            }
+            
+            // Verificar letras
+            const targetLetters = targetWord.split('');
+            const guessLetters = guess.split('');
+            const result = new Array(modeConfig.columns).fill('absent');
+            
+            // Primeira passada: marcar corretos
+            for (let i = 0; i < modeConfig.columns; i++) {
+                if (guessLetters[i] === targetLetters[i]) {
+                    result[i] = 'correct';
+                    targetLetters[i] = null; // Marcar como usado
+                }
+            }
+            
+            // Segunda passada: marcar presentes
+            for (let i = 0; i < modeConfig.columns; i++) {
+                if (result[i] === 'correct') continue;
+                
+                const index = targetLetters.indexOf(guessLetters[i]);
+                if (index !== -1) {
+                    result[i] = 'present';
+                    targetLetters[index] = null; // Marcar como usado
+                }
+            }
+            
+            // Aplicar cores às células
+            for (let i = 0; i < modeConfig.columns; i++) {
+                const cell = getCell(currentBoardState.currentRow, i);
+                cell.classList.add(result[i]);
+                
+                // Atualizar teclado
+                const key = document.querySelector(`.key[data-key="${guessLetters[i]}"]`);
+                if (!key.classList.contains('correct')) {
+                    if (result[i] === 'correct') {
+                        key.classList.add('correct');
+                    } else if (result[i] === 'present' && !key.classList.contains('correct')) {
+                        key.classList.add('present');
+                    } else if (result[i] === 'absent' && 
+                              !key.classList.contains('correct') && 
+                              !key.classList.contains('present')) {
+                        key.classList.add('absent');
+                    }
+                }
+            }
+            
+            // Verificar vitória
+            if (guess === targetWord) {
+                currentBoardState.completed = true;
+                
+                // Verificar se todos os tabuleiros foram completados
+                const allCompleted = boards.every(board => board.completed);
+                
+                if (allCompleted) {
+                    gameOver = true;
+                    stats.winStreak++;
+                    stats.totalGames++;
+                    stats.distribution[currentBoardState.currentRow + 1]++;
+                    
+                    if (stats.winStreak > stats.bestStreak) {
+                        stats.bestStreak = stats.winStreak;
+                    }
+                    
+                    saveStats();
+                    updateStatsDisplay();
+                    showResult(true);
+                } else {
+                    // Mover para o próximo tabuleiro
+                    currentBoard++;
+                    currentRow = 0;
+                    currentCol = 0;
+                    
+                    // Atualizar teclado para o próximo tabuleiro
+                    updateKeyboard();
+                }
+            } else {
+                // Avançar para a próxima linha
+                currentBoardState.currentRow++;
+                currentRow = currentBoardState.currentRow;
+                currentCol = 0;
+                
+                // Verificar se acabaram as tentativas
+                if (currentBoardState.currentRow >= modeConfig.maxAttempts) {
+                    currentBoardState.completed = false;
+                    gameOver = true;
+                    stats.winStreak = 0;
+                    stats.totalGames++;
+                    stats.distribution.fail++;
+                    
+                    saveStats();
+                    updateStatsDisplay();
+                    showResult(false);
+                }
+            }
+        }
+
+        // Atualizar teclado com base no tabuleiro atual
+        function updateKeyboard() {
+            // Resetar teclado
+            document.querySelectorAll('.key').forEach(key => {
+                key.classList.remove('correct', 'present', 'absent');
+            });
+            
+            // Aplicar cores do tabuleiro atual
+            const modeConfig = gameModes[currentMode];
+            const currentBoardState = boards[currentBoard];
+            
+            for (let row = 0; row < currentBoardState.currentRow; row++) {
+                for (let col = 0; col < modeConfig.columns; col++) {
+                    const cell = getCell(row, col);
+                    const letter = cell.textContent;
+                    const state = cell.classList.contains('correct') ? 'correct' : 
+                                 cell.classList.contains('present') ? 'present' : 
+                                 cell.classList.contains('absent') ? 'absent' : null;
+                    
+                    if (state) {
+                        const key = document.querySelector(`.key[data-key="${letter}"]`);
+                        if (!key.classList.contains('correct')) {
+                            if (state === 'correct') {
+                                key.classList.add('correct');
+                            } else if (state === 'present' && !key.classList.contains('correct')) {
+                                key.classList.add('present');
+                            } else if (state === 'absent' && 
+                                      !key.classList.contains('correct') && 
+                                      !key.classList.contains('present')) {
+                                key.classList.add('absent');
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Mostrar resultado
+        function showResult(isWin) {
+            resultTitle.textContent = isWin ? 'Parabéns!' : 'Fim de Jogo';
+            resultMessage.textContent = isWin 
+                ? `Você acertou todas as palavras em ${boards[0].currentRow + 1} tentativas!` 
+                : `A palavra era: ${targetWords[currentBoard]}`;
+            
+            // Atualizar distribuição
+            distributionEl.innerHTML = '';
+            for (let i = 1; i <= 6; i++) {
+                const distItem = document.createElement('div');
+                distItem.className = 'distribution';
+                
+                const distLabel = document.createElement('span');
+                distLabel.textContent = i;
+                
+                const distBar = document.createElement('div');
+                distBar.className = 'distribution-bar';
+                distBar.style.width = `${(stats.distribution[i] / Math.max(1, stats.totalGames)) * 200}px`;
+                distBar.textContent = stats.distribution[i];
+                
+                distItem.appendChild(distLabel);
+                distItem.appendChild(distBar);
+                distributionEl.appendChild(distItem);
+            }
+            
+            // Adicionar falhas
+            const failItem = document.createElement('div');
+            failItem.className = 'distribution';
+            
+            const failLabel = document.createElement('span');
+            failLabel.textContent = 'X';
+            
+            const failBar = document.createElement('div');
+            failBar.className = 'distribution-bar';
+            failBar.style.width = `${(stats.distribution.fail / Math.max(1, stats.totalGames)) * 200}px`;
+            failBar.textContent = stats.distribution.fail;
+            
+            failItem.appendChild(failLabel);
+            failItem.appendChild(failBar);
+            distributionEl.appendChild(failItem);
+            
+            // Mostrar modal
+            resultModal.style.display = 'flex';
+        }
+
+        // Compartilhar resultado
+        function shareResult() {
+            const modeConfig = gameModes[currentMode];
+            let shareText = `Termo Aghamenon ${modeConfig.boards > 1 ? `(${modeConfig.boards} palavras)` : ''}\n`;
+            
+            for (let i = 0; i < boards.length; i++) {
+                const board = boards[i];
+                shareText += `Palavra ${i+1}: ${board.completed ? '✅' : '❌'}\n`;
+                
+                for (let row = 0; row < modeConfig.maxAttempts; row++) {
+                    for (let col = 0; col < modeConfig.columns; col++) {
+                        const cell = getCell(row, col);
+                        if (cell.classList.contains('correct')) {
+                            shareText += '🟩';
+                        } else if (cell.classList.contains('present')) {
+                            shareText += '🟨';
+                        } else if (cell.classList.contains('absent')) {
+                            shareText += '⬛';
+                        } else {
+                            shareText += '⬜';
+                        }
+                    }
+                    shareText += '\n';
+                }
+                shareText += '\n';
+            }
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Termo Aghamenon',
+                    text: shareText
+                });
+            } else {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    alert('Resultado copiado para a área de transferência!');
+                });
+            }
+        }
+
+        // Inicializar o jogo
+        init();
+    </script>
+</body>
+</html>
